@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { createLogger } from './logger.js';
-import { redactValue, buildRedactKeys } from './redact.js';
-import type { FetchLike, TeamsMessage } from './types.js';
+import { createLogger } from '../src/logger.js';
+import { redactValue, buildRedactKeys } from '../src/redact.js';
+import type { FetchLike, TeamsMessage } from '../src/types.js';
 
 function mockFetch() {
   const calls: TeamsMessage[] = [];
