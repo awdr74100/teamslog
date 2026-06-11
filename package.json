@@ -1,0 +1,36 @@
+{
+  "name": "teamslog-monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r --filter \"./packages/*\" run build",
+    "changeset": "changeset",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm knip && pnpm test",
+    "dev": "pnpm -r --parallel --filter \"./packages/*\" run dev",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "knip": "knip",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "prepare": "lefthook install",
+    "release": "pnpm build && changeset publish",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --build",
+    "version": "changeset version"
+  },
+  "devDependencies": {
+    "@changesets/cli": "catalog:",
+    "knip": "catalog:",
+    "lefthook": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@10.33.2"
+}

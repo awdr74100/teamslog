@@ -1,0 +1,115 @@
+import { buildMessage } from './card.js';
+import { postToTeams, type ClientOptions } from './client.js';
+import type { BatchOptions, DedupeOptions, LogRecord, LoggerOptions } from './types.js';
+
+const DEFAULT_DEDUPE: Required<DedupeOptions> = {
+  windowMs: 10_000,
+  maxKeys: 200,
+};
+
+const DEFAULT_BATCH: Required<BatchOptions> = {
+  intervalMs: 0,
+  maxSize: 10,
+};
+
+/**
+ * Handles dedupe, batching, serialized delivery and flush. All sends are chained into a single
+ * promise chain, ensuring only one request is in flight at a time to respect the Teams webhook rate
+ * limit.
+ */
+export class Dispatcher {
+  private readonly buffer: LogRecord[] = [];
+  private readonly seen = new Map<string, number>();
+  private readonly dedupe: Required<DedupeOptions> | null;
+  private readonly batch: Required<BatchOptions> | null;
+  private flushTimer: ReturnType<typeof setTimeout> | null = null;
+  private chain: Promise<void> = Promise.resolve();
+
+  constructor(
+    private readonly options: LoggerOptions,
+    private readonly cardCtx: { appName?: string; environment?: string },
+  ) {
+    this.dedupe = options.dedupe === false ? null : { ...DEFAULT_DEDUPE, ...options.dedupe };
+    this.batch = options.batch === false ? null : { ...DEFAULT_BATCH, ...options.batch };
+  }
+
+  /** Enqueue a record for delivery; returns false when deduplicated. */
+  enqueue(record: LogRecord): boolean {
+    if (this.dedupe && this.isDuplicate(record)) return false;
+
+    this.buffer.push(record);
+
+    if (!this.batch || this.buffer.length >= this.batch.maxSize) {
+      this.flushBuffer();
+    } else if (this.flushTimer === null && this.batch.intervalMs > 0) {
+      this.flushTimer = setTimeout(() => this.flushBuffer(), this.batch.intervalMs);
+      // Don't keep the Node process alive.
+      this.flushTimer.unref?.();
+    } else if (this.batch.intervalMs === 0) {
+      this.flushBuffer();
+    }
+
+    return true;
+  }
+
+  /** Wait for all pending and in-flight requests to complete. */
+  async flush(): Promise<void> {
+    this.flushBuffer();
+    await this.chain;
+  }
+
+  private isDuplicate(record: LogRecord): boolean {
+    const key = `${record.level}:${record.message}:${record.error?.name ?? ''}`;
+    const now = record.timestamp;
+    const first = this.seen.get(key);
+
+    if (first !== undefined && now - first < this.dedupe!.windowMs) {
+      return true;
+    }
+
+    this.seen.set(key, now);
+    this.evictExpired(now);
+    return false;
+  }
+
+  private evictExpired(now: number): void {
+    if (this.seen.size <= this.dedupe!.maxKeys) return;
+    for (const [key, ts] of this.seen) {
+      if (now - ts >= this.dedupe!.windowMs) this.seen.delete(key);
+      if (this.seen.size <= this.dedupe!.maxKeys) break;
+    }
+    // Still over capacity: remove the oldest (Map preserves insertion order).
+    while (this.seen.size > this.dedupe!.maxKeys) {
+      const oldest = this.seen.keys().next().value;
+      if (oldest === undefined) break;
+      this.seen.delete(oldest);
+    }
+  }
+
+  private flushBuffer(): void {
+    if (this.flushTimer !== null) {
+      clearTimeout(this.flushTimer);
+      this.flushTimer = null;
+    }
+    if (this.buffer.length === 0) return;
+
+    const records = this.buffer.splice(0, this.buffer.length);
+    this.chain = this.chain.then(() => this.send(records));
+  }
+
+  private async send(records: LogRecord[]): Promise<void> {
+    try {
+      let message = buildMessage(records, this.cardCtx);
+      if (this.options.transform) {
+        message = this.options.transform(message, records);
+      }
+      const clientOptions: ClientOptions = { webhook: this.options.webhook };
+      if (this.options.fetch) clientOptions.fetch = this.options.fetch;
+      if (this.options.retry) clientOptions.retry = this.options.retry;
+      await postToTeams(message, clientOptions);
+      this.options.onSend?.(records);
+    } catch (err) {
+      this.options.onError?.(err);
+    }
+  }
+}

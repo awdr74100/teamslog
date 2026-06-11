@@ -1,0 +1,45 @@
+{
+  "name": "@teamslog/core",
+  "version": "0.0.0",
+  "description": "Framework-agnostic core that reports errors and custom logs to a Microsoft Teams workflow webhook as Adaptive Cards.",
+  "keywords": [
+    "adaptive-card",
+    "error-reporting",
+    "logger",
+    "microsoft-teams",
+    "teams",
+    "webhook"
+  ],
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --build"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
