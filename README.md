@@ -6,13 +6,13 @@ teamslog is a set of error-reporting and lightweight logger tools built for fron
 
 ## Packages
 
-| Package                           | Description                                                                                          | Status         |
-| --------------------------------- | --------------------------------------------------------------------------------------------------- | -------------- |
-| [`@teamslog/core`](packages/core) | Framework-agnostic core: webhook transport, Adaptive Card building, queue/retry, dedupe, redaction  | ✅ In progress |
-| `@teamslog/vue`                   | Vue plugin + `useLog()`                                                                              | Planned        |
-| `@teamslog/react`                 | `<TeamslogProvider>` + ErrorBoundary + `useLog()`                                                    | Planned        |
-| `@teamslog/next`                  | Next.js (App / Pages Router) integration                                                             | Planned        |
-| `@teamslog/nuxt`                  | Nuxt module                                                                                          | Planned        |
+| Package                           | Description                                                                                        | Status         |
+| --------------------------------- | -------------------------------------------------------------------------------------------------- | -------------- |
+| [`@teamslog/core`](packages/core) | Framework-agnostic core: webhook transport, Adaptive Card building, queue/retry, dedupe, redaction | ✅ In progress |
+| `@teamslog/vue`                   | Vue plugin + `useLog()`                                                                            | Planned        |
+| `@teamslog/react`                 | `<TeamslogProvider>` + ErrorBoundary + `useLog()`                                                  | Planned        |
+| `@teamslog/next`                  | Next.js (App / Pages Router) integration                                                           | Planned        |
+| `@teamslog/nuxt`                  | Nuxt module                                                                                        | Planned        |
 
 ## Design principles
 
