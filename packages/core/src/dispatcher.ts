@@ -106,6 +106,7 @@ export class Dispatcher {
       const clientOptions: ClientOptions = { webhook: this.options.webhook };
       if (this.options.fetch) clientOptions.fetch = this.options.fetch;
       if (this.options.retry) clientOptions.retry = this.options.retry;
+      if (this.options.timeoutMs !== undefined) clientOptions.timeoutMs = this.options.timeoutMs;
       await postToTeams(message, clientOptions);
       this.options.onSend?.(records);
     } catch (err) {

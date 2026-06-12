@@ -106,6 +106,11 @@ export interface LoggerOptions {
   dedupe?: DedupeOptions | false;
   /** Retry settings. */
   retry?: RetryOptions;
+  /**
+   * Per-request timeout in milliseconds; defaults to 10000. On timeout the request is aborted and
+   * retried.
+   */
+  timeoutMs?: number;
   /** Batch settings; pass false to disable (send each record). */
   batch?: BatchOptions | false;
   /** Custom fetch implementation; defaults to globalThis.fetch. */
