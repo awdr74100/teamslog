@@ -2,10 +2,10 @@
 
 > Vue 3 adapter for [teams-logger](https://github.com/awdr74100/teamslog): a plugin and composable that report Vue errors and custom logs to a Microsoft Teams workflow webhook as Adaptive Cards.
 
-This package wraps [`@teams-logger/core`](https://www.npmjs.com/package/@teams-logger/core). Install it as a Vue plugin and component errors are captured automatically; use the `useTeamsLog()` composable for custom logging anywhere in your app.
+This package wraps [`@teams-logger/core`](https://www.npmjs.com/package/@teams-logger/core). Install it as a Vue plugin and component errors are captured automatically; use the `useTeamsLogger()` composable for custom logging anywhere in your app.
 
 - **Automatic error capture** — hooks `app.config.errorHandler` (with component name and lifecycle hook) and, in the browser, uncaught `window` errors and unhandled promise rejections.
-- **Composable + global** — `useTeamsLog()` in `setup`, or `this.$log` in the Options API and templates.
+- **Composable + global** — `useTeamsLogger()` in `setup`, or `this.$log` in the Options API and templates.
 - **All of core's reliability** — batching, retries, dedupe, redaction and per-request timeout.
 
 ## Install
@@ -20,10 +20,10 @@ pnpm add @teams-logger/vue
 
 ```ts
 import { createApp } from 'vue';
-import { createTeamsLog } from '@teams-logger/vue';
+import { createTeamsLogger } from '@teams-logger/vue';
 import App from './App.vue';
 
-const log = createTeamsLog({
+const log = createTeamsLogger({
   webhook: 'https://prod-00.westus.logic.azure.com/workflows/...', // Teams workflow webhook URL
   appName: 'storefront',
   level: 'info',
@@ -43,9 +43,9 @@ From then on, any error thrown in a component is reported automatically.
 
 ```vue
 <script setup lang="ts">
-import { useTeamsLog } from '@teams-logger/vue';
+import { useTeamsLogger } from '@teams-logger/vue';
 
-const log = useTeamsLog();
+const log = useTeamsLogger();
 
 function checkout() {
   log.info('Checkout started', { cartId: 'c-1024' });
@@ -65,7 +65,7 @@ export default {
 
 ## Options
 
-`createTeamsLog` accepts every [`@teams-logger/core` option](https://www.npmjs.com/package/@teams-logger/core) (`webhook`, `level`, `appName`, `redact`, `batch`, `retry`, …) plus:
+`createTeamsLogger` accepts every [`@teams-logger/core` option](https://www.npmjs.com/package/@teams-logger/core) (`webhook`, `level`, `appName`, `redact`, `batch`, `retry`, …) plus:
 
 | Option                | Type              | Default  | Description                                                                            |
 | --------------------- | ----------------- | -------- | -------------------------------------------------------------------------------------- |
@@ -79,9 +79,9 @@ The plugin chains any `errorHandler` you set before `app.use()`, so it composes 
 Pick a built-in card template (re-exported from core, no second import needed) or pass your own `CardRenderer`:
 
 ```ts
-import { createTeamsLog, compactCard } from '@teams-logger/vue';
+import { createTeamsLogger, compactCard } from '@teams-logger/vue';
 
-const log = createTeamsLog({ webhook, renderCard: compactCard });
+const log = createTeamsLogger({ webhook, renderCard: compactCard });
 ```
 
 `defaultCard`, `compactCard` and `detailedCard` are available; see [`@teams-logger/core`](https://www.npmjs.com/package/@teams-logger/core#card-appearance) for the full rundown.

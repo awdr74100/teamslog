@@ -1,7 +1,7 @@
 # @teams-logger/example-vue
 
 A Vite + Vue 3 playground for [`@teams-logger/vue`](../../packages/vue). It exercises the whole adapter:
-the plugin's automatic error capture, the `useTeamsLog()` composable, the card templates, and
+the plugin's automatic error capture, the `useTeamsLogger()` composable, the card templates, and
 redaction.
 
 ## Run

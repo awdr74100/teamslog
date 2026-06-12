@@ -1,8 +1,8 @@
-export { createTeamsLog } from './plugin.js';
-export { useTeamsLog } from './composables.js';
-export { TEAMSLOG_KEY } from './injection.js';
+export { createTeamsLogger } from './plugin.js';
+export { useTeamsLogger } from './composables.js';
+export { TEAMS_LOGGER_KEY } from './injection.js';
 
-export type { TeamsLog, TeamsLogOptions } from './types.js';
+export type { TeamsLogger, TeamsLoggerOptions } from './types.js';
 
 // Re-export the core logger surface so adapter users don't need a second import.
 export { defaultCard, compactCard, detailedCard } from '@teams-logger/core';

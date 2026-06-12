@@ -2,8 +2,8 @@ import { createLogger } from '@teams-logger/core';
 import type { LogFields } from '@teams-logger/core';
 import type { App, ComponentPublicInstance } from 'vue';
 
-import { TEAMSLOG_KEY } from './injection.js';
-import type { TeamsLog, TeamsLogOptions } from './types.js';
+import { TEAMS_LOGGER_KEY } from './injection.js';
+import type { TeamsLogger, TeamsLoggerOptions } from './types.js';
 
 function componentName(instance: ComponentPublicInstance | null): string | undefined {
   if (!instance) return undefined;
@@ -18,15 +18,15 @@ function componentName(instance: ComponentPublicInstance | null): string | undef
  * can be used directly outside components) and a Vue plugin:
  *
  * ```ts
- * const log = createTeamsLog({ webhook, appName: 'my-app' });
+ * const log = createTeamsLogger({ webhook, appName: 'my-app' });
  * app.use(log);
  * log.info('app started');
  * ```
  *
  * Once installed it captures component errors via `app.config.errorHandler`, optionally captures
- * uncaught window errors, and provides the logger to `useTeamsLog()`.
+ * uncaught window errors, and provides the logger to `useTeamsLogger()`.
  */
-export function createTeamsLog(options: TeamsLogOptions): TeamsLog {
+export function createTeamsLogger(options: TeamsLoggerOptions): TeamsLogger {
   const { captureGlobalErrors = true, globalProperty = '$log', ...loggerOptions } = options;
   const logger = createLogger(loggerOptions);
 
@@ -49,7 +49,7 @@ export function createTeamsLog(options: TeamsLogOptions): TeamsLog {
       previousErrorHandler?.(err, instance, info);
     };
 
-    app.provide(TEAMSLOG_KEY, logger);
+    app.provide(TEAMS_LOGGER_KEY, logger);
     if (globalProperty) {
       app.config.globalProperties[globalProperty] = logger;
     }

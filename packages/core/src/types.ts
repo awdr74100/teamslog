@@ -143,7 +143,7 @@ export interface LoggerOptions {
   transform?: (message: TeamsMessage, records: LogRecord[]) => TeamsMessage;
 }
 
-/** Teamslog's public logger interface. */
+/** Teams-logger's public logger interface. */
 export interface Logger {
   debug(message: string, fields?: LogFields): void;
   info(message: string, fields?: LogFields): void;

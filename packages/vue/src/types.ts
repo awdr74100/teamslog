@@ -1,7 +1,7 @@
 import type { Logger, LoggerOptions } from '@teams-logger/core';
 import type { App } from 'vue';
 
-export interface TeamsLogOptions extends LoggerOptions {
+export interface TeamsLoggerOptions extends LoggerOptions {
   /**
    * Also capture uncaught errors (`window.onerror`) and unhandled promise rejections on the global
    * object. Has no effect outside a browser. Defaults to true.
@@ -15,7 +15,7 @@ export interface TeamsLogOptions extends LoggerOptions {
 }
 
 /** A teams-logger logger that is also installable as a Vue plugin via `app.use()`. */
-export interface TeamsLog extends Logger {
+export interface TeamsLogger extends Logger {
   install(app: App): void;
 }
 

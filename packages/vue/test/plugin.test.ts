@@ -2,7 +2,7 @@ import type { FetchLike, TeamsMessage } from '@teams-logger/core';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from 'vue';
 
-import { compactCard, createTeamsLog, useTeamsLog } from '../src/index.js';
+import { compactCard, createTeamsLogger, useTeamsLogger } from '../src/index.js';
 
 function mockFetch() {
   const calls: TeamsMessage[] = [];
@@ -18,10 +18,10 @@ function mockFetch() {
   return { calls, fetchImpl };
 }
 
-describe('createTeamsLog', () => {
+describe('createTeamsLogger', () => {
   it('forwards Vue component errors to the core logger with lifecycle context', async () => {
     const { calls, fetchImpl } = mockFetch();
-    const log = createTeamsLog({ webhook: 'https://example.com/hook', fetch: fetchImpl });
+    const log = createTeamsLogger({ webhook: 'https://example.com/hook', fetch: fetchImpl });
     const app = createApp({});
     app.use(log);
 
@@ -36,7 +36,7 @@ describe('createTeamsLog', () => {
 
   it('preserves a previously registered errorHandler', async () => {
     const { fetchImpl } = mockFetch();
-    const log = createTeamsLog({ webhook: 'https://example.com/hook', fetch: fetchImpl });
+    const log = createTeamsLogger({ webhook: 'https://example.com/hook', fetch: fetchImpl });
     const app = createApp({});
     const previous = vi.fn<(...args: unknown[]) => void>();
     app.config.errorHandler = previous;
@@ -50,7 +50,7 @@ describe('createTeamsLog', () => {
   });
 
   it('exposes the logger as $log by default', () => {
-    const log = createTeamsLog({ webhook: 'https://example.com/hook' });
+    const log = createTeamsLogger({ webhook: 'https://example.com/hook' });
     const app = createApp({});
     app.use(log);
 
@@ -58,7 +58,7 @@ describe('createTeamsLog', () => {
   });
 
   it('skips the global property when globalProperty is false', () => {
-    const log = createTeamsLog({ webhook: 'https://example.com/hook', globalProperty: false });
+    const log = createTeamsLogger({ webhook: 'https://example.com/hook', globalProperty: false });
     const app = createApp({});
     app.use(log);
 
@@ -67,7 +67,7 @@ describe('createTeamsLog', () => {
 
   it('forwards a renderCard template through to the core logger', async () => {
     const { calls, fetchImpl } = mockFetch();
-    const log = createTeamsLog({
+    const log = createTeamsLogger({
       webhook: 'https://example.com/hook',
       fetch: fetchImpl,
       renderCard: compactCard,
@@ -82,7 +82,7 @@ describe('createTeamsLog', () => {
 
   it('the returned logger can be used directly outside components', async () => {
     const { calls, fetchImpl } = mockFetch();
-    const log = createTeamsLog({ webhook: 'https://example.com/hook', fetch: fetchImpl });
+    const log = createTeamsLogger({ webhook: 'https://example.com/hook', fetch: fetchImpl });
 
     log.info('hello from outside');
     await log.flush();
@@ -92,17 +92,17 @@ describe('createTeamsLog', () => {
   });
 });
 
-describe('useTeamsLog', () => {
+describe('useTeamsLogger', () => {
   it('returns the installed logger from an injection context', () => {
-    const log = createTeamsLog({ webhook: 'https://example.com/hook' });
+    const log = createTeamsLogger({ webhook: 'https://example.com/hook' });
     const app = createApp({});
     app.use(log);
 
-    const injected = app.runWithContext(() => useTeamsLog());
+    const injected = app.runWithContext(() => useTeamsLogger());
     expect(injected).toBe(log);
   });
 
   it('throws when the plugin is not installed', () => {
-    expect(() => useTeamsLog()).toThrow('useTeamsLog');
+    expect(() => useTeamsLogger()).toThrow('useTeamsLogger');
   });
 });

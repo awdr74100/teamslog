@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { useTeamsLog } from '@teams-logger/vue';
+import { useTeamsLogger } from '@teams-logger/vue';
 import type { LogLevel } from '@teams-logger/vue';
 import { onMounted, ref } from 'vue';
 
 import Bomb from './components/Bomb.vue';
 import { loadConfig, saveConfig, type PlaygroundConfig } from './config.js';
 
-const log = useTeamsLog();
+const log = useTeamsLogger();
 const config = ref<PlaygroundConfig>(loadConfig());
 const hasWebhook = config.value.webhook.trim().length > 0;
 
@@ -94,7 +94,7 @@ function apply(): void {
     <h1>teams-logger · Vue playground</h1>
     <p class="lede">
       A live demo of <code>@teams-logger/vue</code>: the plugin captures Vue and window errors
-      automatically, and <code>useTeamsLog()</code> sends custom logs to your Teams channel.
+      automatically, and <code>useTeamsLogger()</code> sends custom logs to your Teams channel.
     </p>
 
     <p v-if="!hasWebhook" class="banner">

@@ -1,4 +1,4 @@
-import { compactCard, createTeamsLog, defaultCard, detailedCard } from '@teams-logger/vue';
+import { compactCard, createTeamsLogger, defaultCard, detailedCard } from '@teams-logger/vue';
 import type { CardRenderer } from '@teams-logger/vue';
 import { createApp } from 'vue';
 
@@ -15,8 +15,8 @@ const templates: Record<string, CardRenderer> = {
 
 const hasWebhook = config.webhook.trim().length > 0;
 
-const log = createTeamsLog({
-  // createTeamsLog requires a non-empty webhook, so use a placeholder + enabled:false until set.
+const log = createTeamsLogger({
+  // createTeamsLogger requires a non-empty webhook, so use a placeholder + enabled:false until set.
   webhook: hasWebhook ? config.webhook : 'https://example.invalid/not-configured',
   enabled: hasWebhook,
   appName: config.appName,
