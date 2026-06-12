@@ -10,13 +10,13 @@
     "teams",
     "webhook"
   ],
-  "homepage": "https://github.com/awdr74100/teamslog",
-  "bugs": "https://github.com/awdr74100/teamslog/issues",
+  "homepage": "https://github.com/awdr74100/teams-logger",
+  "bugs": "https://github.com/awdr74100/teams-logger/issues",
   "license": "MIT",
   "author": "awdr74100 (https://github.com/awdr74100)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/awdr74100/teamslog.git",
+    "url": "git+https://github.com/awdr74100/teams-logger.git",
     "directory": "packages/core"
   },
   "files": [

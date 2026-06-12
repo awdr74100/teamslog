@@ -1,6 +1,6 @@
 # @teams-logger/vue
 
-> Vue 3 adapter for [teams-logger](https://github.com/awdr74100/teamslog): a plugin and composable that report Vue errors and custom logs to a Microsoft Teams workflow webhook as Adaptive Cards.
+> Vue 3 adapter for [teams-logger](https://github.com/awdr74100/teams-logger): a plugin and composable that report Vue errors and custom logs to a Microsoft Teams workflow webhook as Adaptive Cards.
 
 This package wraps [`@teams-logger/core`](https://www.npmjs.com/package/@teams-logger/core). Install it as a Vue plugin and component errors are captured automatically; use the `useTeamsLogger()` composable for custom logging anywhere in your app.
 

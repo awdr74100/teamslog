@@ -2,7 +2,7 @@
 
 > Framework-agnostic core that reports errors and custom logs to a Microsoft Teams workflow webhook as Adaptive Cards.
 
-This is the transport layer behind [teams-logger](https://github.com/awdr74100/teamslog). It builds Adaptive Cards, delivers them to a Teams **Workflow webhook**, and handles batching, retries, dedupe and redaction. Framework adapters (`@teams-logger/vue`, `@teams-logger/react`, …) wrap this package.
+This is the transport layer behind [teams-logger](https://github.com/awdr74100/teams-logger). It builds Adaptive Cards, delivers them to a Teams **Workflow webhook**, and handles batching, retries, dedupe and redaction. Framework adapters (`@teams-logger/vue`, `@teams-logger/react`, …) wrap this package.
 
 - **Zero runtime dependencies** — uses the native `fetch`.
 - **Reliable** — serialized delivery, exponential-backoff retries (honoring `429 Retry-After`), per-request timeout, and dedupe throttling.
