@@ -30,7 +30,7 @@ pnpm test        # vitest
 pnpm check       # lint + format + typecheck + knip + test
 ```
 
-Tech stack: pnpm monorepo · tsdown · TypeScript · oxlint · oxfmt · knip · vitest · changesets · lefthook.
+Tech stack: pnpm monorepo · tsdown · TypeScript · oxlint · oxfmt · knip · vitest · bumpp · lefthook.
 
 ## License
 

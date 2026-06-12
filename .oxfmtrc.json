@@ -14,7 +14,6 @@
     "**/coverage/**",
     "**/*.tsbuildinfo",
     "**/CHANGELOG.md",
-    "pnpm-lock.yaml",
-    ".changeset/*.md"
+    "pnpm-lock.yaml"
   ]
 }

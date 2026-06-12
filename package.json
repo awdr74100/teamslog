@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "build": "pnpm -r --filter \"./packages/*\" run build",
-    "changeset": "changeset",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm knip && pnpm test",
     "dev": "pnpm -r --parallel --filter \"./packages/*\" run dev",
     "format": "oxfmt .",
@@ -14,14 +13,13 @@
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
     "prepare": "lefthook install",
-    "release": "pnpm build && changeset publish",
+    "release": "bumpp packages/*/package.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --build",
-    "version": "changeset version"
+    "typecheck": "tsc --build"
   },
   "devDependencies": {
-    "@changesets/cli": "catalog:",
+    "bumpp": "catalog:",
     "knip": "catalog:",
     "lefthook": "catalog:",
     "oxfmt": "catalog:",

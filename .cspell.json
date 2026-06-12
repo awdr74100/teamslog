@@ -1,3 +1,14 @@
 {
-  "words": ["teamslog", "oxfmt", "oxlint", "knip", "lefthook", "changeset", "vitest", "tsdown"]
+  "words": [
+    "teamslog",
+    "oxfmt",
+    "oxlint",
+    "knip",
+    "lefthook",
+    "bumpp",
+    "vitest",
+    "tsdown",
+    "arethetypeswrong",
+    "publint"
+  ]
 }
