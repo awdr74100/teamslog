@@ -1,4 +1,4 @@
-import { buildMessage } from './card.js';
+import { buildMessages } from './card.js';
 import { postToTeams, type ClientOptions } from './client.js';
 import type { BatchOptions, DedupeOptions, LogRecord, LoggerOptions } from './types.js';
 
@@ -99,15 +99,18 @@ export class Dispatcher {
 
   private async send(records: LogRecord[]): Promise<void> {
     try {
-      let message = buildMessage(records, this.cardCtx);
-      if (this.options.transform) {
-        message = this.options.transform(message, records);
-      }
       const clientOptions: ClientOptions = { webhook: this.options.webhook };
       if (this.options.fetch) clientOptions.fetch = this.options.fetch;
       if (this.options.retry) clientOptions.retry = this.options.retry;
       if (this.options.timeoutMs !== undefined) clientOptions.timeoutMs = this.options.timeoutMs;
-      await postToTeams(message, clientOptions);
+
+      // A large batch is split into several messages to stay under the Teams payload limit.
+      for (const group of buildMessages(records, this.cardCtx)) {
+        const message = this.options.transform
+          ? this.options.transform(group.message, group.records)
+          : group.message;
+        await postToTeams(message, clientOptions);
+      }
       this.options.onSend?.(records);
     } catch (err) {
       this.options.onError?.(err);

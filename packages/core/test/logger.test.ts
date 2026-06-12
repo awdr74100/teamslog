@@ -115,6 +115,24 @@ describe('createLogger', () => {
     expect(calls[0]!.attachments).toHaveLength(3);
   });
 
+  it('splits an oversized batch across multiple messages, delivering each record once', async () => {
+    const { calls, fetchImpl } = mockFetch();
+    const log = createLogger({
+      webhook: 'https://example.com/hook',
+      fetch: fetchImpl,
+      batch: { maxSize: 100, intervalMs: 50 },
+      dedupe: false,
+    });
+
+    const big = 'x'.repeat(5000);
+    for (let i = 0; i < 10; i++) log.info(big, { i });
+    await log.flush();
+
+    expect(calls.length).toBeGreaterThan(1);
+    const delivered = calls.reduce((n, msg) => n + msg.attachments.length, 0);
+    expect(delivered).toBe(10);
+  });
+
   it('throws when webhook is missing', () => {
     expect(() => createLogger({ webhook: '' })).toThrow('webhook');
   });

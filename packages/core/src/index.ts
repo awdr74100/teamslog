@@ -1,5 +1,5 @@
 export { createLogger } from './logger.js';
-export { buildMessage } from './card.js';
+export { buildMessage, buildMessages } from './card.js';
 export { postToTeams, TeamsDeliveryError } from './client.js';
 export { meetsLevel, LEVEL_WEIGHT } from './level.js';
 export { buildRedactKeys, redactValue, DEFAULT_REDACT_KEYS } from './redact.js';
