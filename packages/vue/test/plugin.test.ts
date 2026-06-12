@@ -1,4 +1,4 @@
-import type { FetchLike, TeamsMessage } from '@teamslog/core';
+import type { FetchLike, TeamsMessage } from '@teams-logger/core';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from 'vue';
 

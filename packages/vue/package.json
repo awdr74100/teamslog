@@ -1,7 +1,7 @@
 {
-  "name": "@teamslog/vue",
+  "name": "@teams-logger/vue",
   "version": "0.0.0",
-  "description": "Vue 3 adapter for teamslog: a plugin and composable that report Vue errors and custom logs to a Microsoft Teams workflow webhook.",
+  "description": "Vue 3 adapter for teams-logger: a plugin and composable that report Vue errors and custom logs to a Microsoft Teams workflow webhook.",
   "keywords": [
     "adaptive-card",
     "error-reporting",
@@ -52,7 +52,7 @@
     "typecheck": "tsc --build"
   },
   "dependencies": {
-    "@teamslog/core": "workspace:^"
+    "@teams-logger/core": "workspace:^"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "catalog:",

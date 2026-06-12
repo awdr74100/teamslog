@@ -1,4 +1,4 @@
-import type { Logger, LoggerOptions } from '@teamslog/core';
+import type { Logger, LoggerOptions } from '@teams-logger/core';
 import type { App } from 'vue';
 
 export interface TeamsLogOptions extends LoggerOptions {
@@ -14,7 +14,7 @@ export interface TeamsLogOptions extends LoggerOptions {
   globalProperty?: string | false;
 }
 
-/** A teamslog logger that is also installable as a Vue plugin via `app.use()`. */
+/** A teams-logger logger that is also installable as a Vue plugin via `app.use()`. */
 export interface TeamsLog extends Logger {
   install(app: App): void;
 }
@@ -22,7 +22,7 @@ export interface TeamsLog extends Logger {
 declare module 'vue' {
   interface ComponentCustomProperties {
     /**
-     * The teamslog logger, available when the plugin is installed with the default
+     * The teams-logger logger, available when the plugin is installed with the default
      * `globalProperty`.
      */
     $log: Logger;

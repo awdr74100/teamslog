@@ -1,18 +1,18 @@
-# teamslog
+# teams-logger
 
 > Reliably report errors and custom logs from Vue / React / Next / Nuxt apps to Microsoft Teams.
 
-teamslog is a set of error-reporting and lightweight logger tools built for frontend frameworks. Messages are delivered to a Microsoft Teams **Workflow webhook** as **Adaptive Cards** and shown in the channel. Setup is minimal: drop in a one-line plugin to capture global errors, and send arbitrary messages on demand through a composable.
+teams-logger is a set of error-reporting and lightweight logger tools built for frontend frameworks. Messages are delivered to a Microsoft Teams **Workflow webhook** as **Adaptive Cards** and shown in the channel. Setup is minimal: drop in a one-line plugin to capture global errors, and send arbitrary messages on demand through a composable.
 
 ## Packages
 
-| Package                           | Description                                                                                        | Status         |
-| --------------------------------- | -------------------------------------------------------------------------------------------------- | -------------- |
-| [`@teamslog/core`](packages/core) | Framework-agnostic core: webhook transport, Adaptive Card building, queue/retry, dedupe, redaction | ✅ In progress |
-| `@teamslog/vue`                   | Vue plugin + `useLog()`                                                                            | Planned        |
-| `@teamslog/react`                 | `<TeamslogProvider>` + ErrorBoundary + `useLog()`                                                  | Planned        |
-| `@teamslog/next`                  | Next.js (App / Pages Router) integration                                                           | Planned        |
-| `@teamslog/nuxt`                  | Nuxt module                                                                                        | Planned        |
+| Package                               | Description                                                                                        | Status         |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------- |
+| [`@teams-logger/core`](packages/core) | Framework-agnostic core: webhook transport, Adaptive Card building, queue/retry, dedupe, redaction | ✅ In progress |
+| `@teams-logger/vue`                   | Vue plugin + `useLog()`                                                                            | Planned        |
+| `@teams-logger/react`                 | `<TeamsLogProvider>` + ErrorBoundary + `useTeamsLog()`                                             | Planned        |
+| `@teams-logger/next`                  | Next.js (App / Pages Router) integration                                                           | Planned        |
+| `@teams-logger/nuxt`                  | Nuxt module                                                                                        | Planned        |
 
 ## Design principles
 

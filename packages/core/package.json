@@ -1,5 +1,5 @@
 {
-  "name": "@teamslog/core",
+  "name": "@teams-logger/core",
   "version": "0.0.0",
   "description": "Framework-agnostic core that reports errors and custom logs to a Microsoft Teams workflow webhook as Adaptive Cards.",
   "keywords": [

@@ -1,5 +1,5 @@
-import { compactCard, createTeamsLog, defaultCard, detailedCard } from '@teamslog/vue';
-import type { CardRenderer } from '@teamslog/vue';
+import { compactCard, createTeamsLog, defaultCard, detailedCard } from '@teams-logger/vue';
+import type { CardRenderer } from '@teams-logger/vue';
 import { createApp } from 'vue';
 
 import App from './App.vue';
@@ -28,13 +28,13 @@ const log = createTeamsLog({
   dedupe: false,
   onSend: (records) =>
     window.dispatchEvent(
-      new CustomEvent('teamslog:event', {
+      new CustomEvent('teams-logger:event', {
         detail: { kind: 'sent', text: `Delivered ${records.length} record(s) to Teams` },
       }),
     ),
   onError: (error) =>
     window.dispatchEvent(
-      new CustomEvent('teamslog:event', {
+      new CustomEvent('teams-logger:event', {
         detail: { kind: 'error', text: `Delivery failed: ${String(error)}` },
       }),
     ),

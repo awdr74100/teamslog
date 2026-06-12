@@ -7,7 +7,7 @@ export default defineConfig({
   clean: true,
   treeshake: true,
   sourcemap: true,
-  // Adapter for browser and SSR; vue and @teamslog/core stay external (auto-externalized as
+  // Adapter for browser and SSR; vue and @teams-logger/core stay external (auto-externalized as
   // peer/runtime deps).
   platform: 'neutral',
   // Validate the published package shape and type resolution after each build.

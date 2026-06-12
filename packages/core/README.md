@@ -1,8 +1,8 @@
-# @teamslog/core
+# @teams-logger/core
 
 > Framework-agnostic core that reports errors and custom logs to a Microsoft Teams workflow webhook as Adaptive Cards.
 
-This is the transport layer behind [teamslog](https://github.com/awdr74100/teamslog). It builds Adaptive Cards, delivers them to a Teams **Workflow webhook**, and handles batching, retries, dedupe and redaction. Framework adapters (`@teamslog/vue`, `@teamslog/react`, …) wrap this package.
+This is the transport layer behind [teams-logger](https://github.com/awdr74100/teamslog). It builds Adaptive Cards, delivers them to a Teams **Workflow webhook**, and handles batching, retries, dedupe and redaction. Framework adapters (`@teams-logger/vue`, `@teams-logger/react`, …) wrap this package.
 
 - **Zero runtime dependencies** — uses the native `fetch`.
 - **Reliable** — serialized delivery, exponential-backoff retries (honoring `429 Retry-After`), per-request timeout, and dedupe throttling.
@@ -12,7 +12,7 @@ This is the transport layer behind [teamslog](https://github.com/awdr74100/teams
 ## Install
 
 ```bash
-pnpm add @teamslog/core
+pnpm add @teams-logger/core
 ```
 
 Requires Node.js >= 20 (or any runtime with a global `fetch`).
@@ -20,7 +20,7 @@ Requires Node.js >= 20 (or any runtime with a global `fetch`).
 ## Quick start
 
 ```ts
-import { createLogger } from '@teamslog/core';
+import { createLogger } from '@teams-logger/core';
 
 const log = createLogger({
   webhook: 'https://prod-00.westus.logic.azure.com/workflows/...', // Teams workflow webhook URL
@@ -77,7 +77,7 @@ Each record is rendered into an Adaptive Card by `renderCard`. Three templates s
 | `detailedCard` | Severity-tinted panel and a longer stack, at full width.    |
 
 ```ts
-import { createLogger, compactCard } from '@teamslog/core';
+import { createLogger, compactCard } from '@teams-logger/core';
 
 const log = createLogger({ webhook, renderCard: compactCard });
 ```
@@ -85,7 +85,7 @@ const log = createLogger({ webhook, renderCard: compactCard });
 For full control, pass your own `CardRenderer` — `(record, ctx) => AdaptiveCard`:
 
 ```ts
-import type { CardRenderer } from '@teamslog/core';
+import type { CardRenderer } from '@teams-logger/core';
 
 const renderCard: CardRenderer = (record, ctx) => ({
   $schema: 'http://adaptivecards.io/schemas/adaptive-card.json',

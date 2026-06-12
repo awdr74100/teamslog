@@ -68,7 +68,7 @@ importers:
 
   examples/vue:
     dependencies:
-      '@teamslog/vue':
+      '@teams-logger/vue':
         specifier: workspace:*
         version: link:../../packages/vue
       vue:
@@ -105,7 +105,7 @@ importers:
 
   packages/vue:
     dependencies:
-      '@teamslog/core':
+      '@teams-logger/core':
         specifier: workspace:^
         version: link:../core
     devDependencies:

@@ -47,7 +47,7 @@ function resolveFetch(custom?: FetchLike): FetchLike {
     return globalThis.fetch as unknown as FetchLike;
   }
   throw new Error(
-    '[teamslog] No global fetch in this runtime; pass a custom fetch implementation via options.',
+    '[teams-logger] No global fetch in this runtime; pass a custom fetch implementation via options.',
   );
 }
 
@@ -99,7 +99,7 @@ export async function postToTeams(message: TeamsMessage, options: ClientOptions)
       if (res.status === 429) {
         const retryAfter = parseRetryAfter(res.headers.get('retry-after'));
         if (retryAfter !== null) await sleep(retryAfter);
-        lastError = new TeamsDeliveryError('[teamslog] Teams responded 429 (rate limited)', {
+        lastError = new TeamsDeliveryError('[teams-logger] Teams responded 429 (rate limited)', {
           status: 429,
           retryable: true,
         });
@@ -107,7 +107,7 @@ export async function postToTeams(message: TeamsMessage, options: ClientOptions)
       }
 
       const text = await safeText(res);
-      const detail = `[teamslog] Teams responded ${res.status}: ${text.slice(0, 500)}`;
+      const detail = `[teams-logger] Teams responded ${res.status}: ${text.slice(0, 500)}`;
       // 4xx (other than 429) usually means the request itself is bad; retrying won't help.
       if (res.status >= 400 && res.status < 500) {
         throw new TeamsDeliveryError(detail, { status: res.status, retryable: false });
@@ -124,7 +124,7 @@ export async function postToTeams(message: TeamsMessage, options: ClientOptions)
 
   throw (
     lastError ??
-    new TeamsDeliveryError('[teamslog] Failed to send (retries exhausted)', { retryable: true })
+    new TeamsDeliveryError('[teams-logger] Failed to send (retries exhausted)', { retryable: true })
   );
 }
 

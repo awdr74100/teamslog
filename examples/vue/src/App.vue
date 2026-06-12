@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useTeamsLog } from '@teamslog/vue';
-import type { LogLevel } from '@teamslog/vue';
+import { useTeamsLog } from '@teams-logger/vue';
+import type { LogLevel } from '@teams-logger/vue';
 import { onMounted, ref } from 'vue';
 
 import Bomb from './components/Bomb.vue';
@@ -22,7 +22,7 @@ function push(kind: Entry['kind'], text: string): void {
 }
 
 onMounted(() => {
-  window.addEventListener('teamslog:event', (event) => {
+  window.addEventListener('teams-logger:event', (event) => {
     const detail = (event as CustomEvent<{ kind: 'sent' | 'error'; text: string }>).detail;
     push(detail.kind, detail.text);
   });
@@ -91,9 +91,9 @@ function apply(): void {
 
 <template>
   <main class="page">
-    <h1>teamslog · Vue playground</h1>
+    <h1>teams-logger · Vue playground</h1>
     <p class="lede">
-      A live demo of <code>@teamslog/vue</code>: the plugin captures Vue and window errors
+      A live demo of <code>@teams-logger/vue</code>: the plugin captures Vue and window errors
       automatically, and <code>useTeamsLog()</code> sends custom logs to your Teams channel.
     </p>
 

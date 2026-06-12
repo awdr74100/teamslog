@@ -1,4 +1,4 @@
-import type { LogLevel } from '@teamslog/vue';
+import type { LogLevel } from '@teams-logger/vue';
 
 export type Template = 'default' | 'compact' | 'detailed';
 
@@ -11,7 +11,7 @@ export interface PlaygroundConfig {
   template: Template;
 }
 
-const STORAGE_KEY = 'teamslog-playground';
+const STORAGE_KEY = 'teams-logger-playground';
 
 const DEFAULTS: PlaygroundConfig = {
   webhook: '',

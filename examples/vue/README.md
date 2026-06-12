@@ -1,6 +1,6 @@
-# @teamslog/example-vue
+# @teams-logger/example-vue
 
-A Vite + Vue 3 playground for [`@teamslog/vue`](../../packages/vue). It exercises the whole adapter:
+A Vite + Vue 3 playground for [`@teams-logger/vue`](../../packages/vue). It exercises the whole adapter:
 the plugin's automatic error capture, the `useTeamsLog()` composable, the card templates, and
 redaction.
 
@@ -9,7 +9,7 @@ redaction.
 From the repo root:
 
 ```bash
-pnpm --filter @teamslog/example-vue dev
+pnpm --filter @teams-logger/example-vue dev
 ```
 
 Then open the printed URL, paste your **Teams workflow webhook URL** into the config panel, and press

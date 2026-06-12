@@ -1,5 +1,5 @@
-import { createLogger } from '@teamslog/core';
-import type { LogFields } from '@teamslog/core';
+import { createLogger } from '@teams-logger/core';
+import type { LogFields } from '@teams-logger/core';
 import type { App, ComponentPublicInstance } from 'vue';
 
 import { TEAMSLOG_KEY } from './injection.js';
@@ -14,8 +14,8 @@ function componentName(instance: ComponentPublicInstance | null): string | undef
 }
 
 /**
- * Create a teamslog logger wired into Vue. The returned object is both a {@link Logger} (so it can
- * be used directly outside components) and a Vue plugin:
+ * Create a teams-logger logger wired into Vue. The returned object is both a {@link Logger} (so it
+ * can be used directly outside components) and a Vue plugin:
  *
  * ```ts
  * const log = createTeamsLog({ webhook, appName: 'my-app' });

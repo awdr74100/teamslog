@@ -19,10 +19,10 @@ function toError(value: unknown): { error: Error; message: string } {
   return { error: new Error(message), message };
 }
 
-/** Create a teamslog logger. Framework adapters (vue/react/...) wrap on top of this. */
+/** Create a teams-logger logger. Framework adapters (vue/react/...) wrap on top of this. */
 export function createLogger(options: LoggerOptions): Logger {
   if (!options.webhook) {
-    throw new Error('[teamslog] Missing required webhook URL.');
+    throw new Error('[teams-logger] Missing required webhook URL.');
   }
 
   const enabled = options.enabled ?? true;

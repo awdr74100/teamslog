@@ -3,7 +3,7 @@
 const props = defineProps<{ explode: boolean }>();
 
 if (props.explode) {
-  throw new Error('Component setup threw on purpose (caught by the teamslog errorHandler)');
+  throw new Error('Component setup threw on purpose (caught by the teams-logger errorHandler)');
 }
 </script>
 
