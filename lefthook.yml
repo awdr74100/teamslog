@@ -4,6 +4,9 @@ pre-commit:
   commands:
     lint:
       glob: '*.{ts,tsx,js,mjs,cjs}'
+      # examples/** is excluded from oxlint; passing only ignored files makes oxlint exit non-zero.
+      exclude:
+        - 'examples/**'
       run: pnpm oxlint --fix {staged_files}
       stage_fixed: true
     format:

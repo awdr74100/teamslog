@@ -14,6 +14,7 @@
     "**/coverage/**",
     "**/*.tsbuildinfo",
     "**/CHANGELOG.md",
-    "pnpm-lock.yaml"
+    "pnpm-lock.yaml",
+    "**/*.vue"
   ]
 }

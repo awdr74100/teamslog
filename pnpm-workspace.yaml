@@ -3,6 +3,7 @@ packages:
   - 'examples/*'
 allowBuilds:
   lefthook: true
+  esbuild: true
 
 # 共用 devDependencies 版本集中管理，避免各套件版本飄移。
 # 套件內以 "catalog:" 引用。
