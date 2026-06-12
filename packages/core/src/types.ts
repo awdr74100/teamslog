@@ -85,6 +85,21 @@ export interface AdaptiveCard {
   msteams?: { width?: 'Full' };
 }
 
+/** Context passed to a {@link CardRenderer}, carrying logger-level metadata. */
+export interface CardRenderContext {
+  /** Application name from `LoggerOptions.appName`. */
+  appName?: string;
+  /** Resolved environment name (explicit or `process.env.NODE_ENV`). */
+  environment?: string;
+}
+
+/**
+ * Renders a single log record into an Adaptive Card. Pass one via `renderCard` to fully control the
+ * card layout; the built-in `defaultCard`, `compactCard` and `detailedCard` renderers are exported
+ * for reuse or as a starting point.
+ */
+export type CardRenderer = (record: LogRecord, ctx: CardRenderContext) => AdaptiveCard;
+
 export interface LoggerOptions {
   /** Teams workflow webhook URL (required). */
   webhook: string;
@@ -119,6 +134,11 @@ export interface LoggerOptions {
   onError?: (error: unknown) => void;
   /** Callback invoked after a message is sent successfully. */
   onSend?: (records: LogRecord[]) => void;
+  /**
+   * Render each record into an Adaptive Card. Defaults to `defaultCard`; pass `compactCard`,
+   * `detailedCard`, or your own {@link CardRenderer}. For batch-level rewriting use `transform`.
+   */
+  renderCard?: CardRenderer;
   /** Customize the final message before it is sent. */
   transform?: (message: TeamsMessage, records: LogRecord[]) => TeamsMessage;
 }

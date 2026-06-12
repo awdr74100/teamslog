@@ -59,11 +59,43 @@ reqLog.warn('Slow response', { ms: 1800 });
 | `batch`       | `BatchOptions \| false`            | `maxSize: 10`          | Accumulate records into one message; `false` sends each immediately. |
 | `dedupe`      | `DedupeOptions \| false`           | `windowMs: 10000`      | Drop identical records within a window; `false` to disable.          |
 | `fetch`       | `FetchLike`                        | `globalThis.fetch`     | Custom fetch implementation.                                         |
+| `renderCard`  | `CardRenderer`                     | `defaultCard`          | Render each record into an Adaptive Card (see below).                |
 | `transform`   | `(message, records) => message`    | —                      | Customize each outgoing message before it is sent.                   |
 | `onSend`      | `(records) => void`                | —                      | Called after a message is delivered.                                 |
 | `onError`     | `(error) => void`                  | —                      | Called when delivery fails after retries are exhausted.              |
 
 Sensitive fields such as `password`, `token`, `authorization` and `cookie` are redacted out of the box; pass `redact` to add more.
+
+## Card appearance
+
+Each record is rendered into an Adaptive Card by `renderCard`. Three templates ship in the box:
+
+| Template       | Look                                                        |
+| -------------- | ----------------------------------------------------------- |
+| `defaultCard`  | Title, message, facts and a truncated stack, at full width. |
+| `compactCard`  | Drops the stack block and full width for a denser feed.     |
+| `detailedCard` | Severity-tinted panel and a longer stack, at full width.    |
+
+```ts
+import { createLogger, compactCard } from '@teamslog/core';
+
+const log = createLogger({ webhook, renderCard: compactCard });
+```
+
+For full control, pass your own `CardRenderer` — `(record, ctx) => AdaptiveCard`:
+
+```ts
+import type { CardRenderer } from '@teamslog/core';
+
+const renderCard: CardRenderer = (record, ctx) => ({
+  $schema: 'http://adaptivecards.io/schemas/adaptive-card.json',
+  type: 'AdaptiveCard',
+  version: '1.5',
+  body: [{ type: 'TextBlock', text: `[${record.level}] ${record.message}`, wrap: true }],
+});
+```
+
+`renderCard` controls a single card; use `transform` to rewrite the whole message (e.g. a batch of cards) right before it is sent.
 
 ## License
 

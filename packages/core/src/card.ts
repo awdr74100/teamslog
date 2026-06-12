@@ -1,5 +1,7 @@
 import type {
   AdaptiveCard,
+  CardRenderContext,
+  CardRenderer,
   LogFields,
   LogLevel,
   LogRecord,
@@ -7,71 +9,125 @@ import type {
   TeamsMessage,
 } from './types.js';
 
+type ContainerStyle = 'good' | 'accent' | 'warning' | 'attention';
+
 const LEVEL_META: Record<
   LogLevel,
-  { emoji: string; color: 'Good' | 'Accent' | 'Warning' | 'Attention' }
+  {
+    emoji: string;
+    color: 'Good' | 'Accent' | 'Warning' | 'Attention';
+    container: ContainerStyle;
+  }
 > = {
-  debug: { emoji: '🔍', color: 'Accent' },
-  info: { emoji: 'ℹ️', color: 'Good' },
-  warn: { emoji: '⚠️', color: 'Warning' },
-  error: { emoji: '🚨', color: 'Attention' },
+  debug: { emoji: '🔍', color: 'Accent', container: 'accent' },
+  info: { emoji: 'ℹ️', color: 'Good', container: 'good' },
+  warn: { emoji: '⚠️', color: 'Warning', container: 'warning' },
+  error: { emoji: '🚨', color: 'Attention', container: 'attention' },
 };
 
-const STACK_MAX_LENGTH = 3000;
+const DEFAULT_STACK_MAX_LENGTH = 3000;
+const DETAILED_STACK_MAX_LENGTH = 6000;
 
-interface CardContext {
-  appName?: string | undefined;
-  environment?: string | undefined;
+/** Tunables shared by the built-in templates; combine them to compose a card variant. */
+interface CardStyle {
+  /** Set the Teams card width to `Full`; omit for the default narrower width. */
+  fullWidth: boolean;
+  /** Include the error stack trace as a monospace block. */
+  includeStack: boolean;
+  /** Maximum stack length before truncation. */
+  stackMaxLength: number;
+  /** Wrap the card body in a container tinted by severity. */
+  panel: boolean;
 }
 
-/** Turn a single record into one Adaptive Card. */
-function buildCard(record: LogRecord, ctx: CardContext): AdaptiveCard {
+function titleBlock(record: LogRecord, ctx: CardRenderContext): unknown {
   const meta = LEVEL_META[record.level];
-  const body: unknown[] = [];
-
-  body.push({
+  return {
     type: 'TextBlock',
     text: `${meta.emoji} ${record.level.toUpperCase()}${ctx.appName ? ` · ${ctx.appName}` : ''}`,
     weight: 'Bolder',
     size: 'Medium',
     color: meta.color,
     wrap: true,
-  });
+  };
+}
 
-  body.push({
+function messageBlock(record: LogRecord): unknown {
+  return {
     type: 'TextBlock',
     text: record.message || '(no message)',
     wrap: true,
     spacing: 'Small',
-  });
-
-  const facts = buildFacts(record, ctx);
-  if (facts.length > 0) {
-    body.push({ type: 'FactSet', facts, spacing: 'Medium' });
-  }
-
-  if (record.error?.stack) {
-    body.push({
-      type: 'TextBlock',
-      text: truncate(record.error.stack, STACK_MAX_LENGTH),
-      wrap: true,
-      fontType: 'Monospace',
-      size: 'Small',
-      isSubtle: true,
-      spacing: 'Medium',
-    });
-  }
-
-  return {
-    $schema: 'http://adaptivecards.io/schemas/adaptive-card.json',
-    type: 'AdaptiveCard',
-    version: '1.5',
-    msteams: { width: 'Full' },
-    body,
   };
 }
 
-function buildFacts(record: LogRecord, ctx: CardContext): { title: string; value: string }[] {
+function stackBlock(stack: string, maxLength: number): unknown {
+  return {
+    type: 'TextBlock',
+    text: truncate(stack, maxLength),
+    wrap: true,
+    fontType: 'Monospace',
+    size: 'Small',
+    isSubtle: true,
+    spacing: 'Medium',
+  };
+}
+
+/** Shared assembly logic behind the built-in templates. */
+function composeCard(record: LogRecord, ctx: CardRenderContext, style: CardStyle): AdaptiveCard {
+  const blocks: unknown[] = [titleBlock(record, ctx), messageBlock(record)];
+
+  const facts = buildFacts(record, ctx);
+  if (facts.length > 0) {
+    blocks.push({ type: 'FactSet', facts, spacing: 'Medium' });
+  }
+
+  if (style.includeStack && record.error?.stack) {
+    blocks.push(stackBlock(record.error.stack, style.stackMaxLength));
+  }
+
+  const body: unknown[] = style.panel
+    ? [{ type: 'Container', style: LEVEL_META[record.level].container, bleed: true, items: blocks }]
+    : blocks;
+
+  const card: AdaptiveCard = {
+    $schema: 'http://adaptivecards.io/schemas/adaptive-card.json',
+    type: 'AdaptiveCard',
+    version: '1.5',
+    body,
+  };
+  if (style.fullWidth) card.msteams = { width: 'Full' };
+  return card;
+}
+
+/** Balanced default: title, message, facts and a truncated stack, at full width. */
+export const defaultCard: CardRenderer = (record, ctx) =>
+  composeCard(record, ctx, {
+    fullWidth: true,
+    includeStack: true,
+    stackMaxLength: DEFAULT_STACK_MAX_LENGTH,
+    panel: false,
+  });
+
+/** Minimal variant: drops the stack block and the full width for a denser channel feed. */
+export const compactCard: CardRenderer = (record, ctx) =>
+  composeCard(record, ctx, {
+    fullWidth: false,
+    includeStack: false,
+    stackMaxLength: DEFAULT_STACK_MAX_LENGTH,
+    panel: false,
+  });
+
+/** Richest variant: severity-tinted panel and a longer stack trace, at full width. */
+export const detailedCard: CardRenderer = (record, ctx) =>
+  composeCard(record, ctx, {
+    fullWidth: true,
+    includeStack: true,
+    stackMaxLength: DETAILED_STACK_MAX_LENGTH,
+    panel: true,
+  });
+
+function buildFacts(record: LogRecord, ctx: CardRenderContext): { title: string; value: string }[] {
   const facts: { title: string; value: string }[] = [];
 
   facts.push({
@@ -128,19 +184,27 @@ const DEFAULT_MAX_MESSAGE_BYTES = 24_000;
 // Serialized length of the envelope around an empty attachments array.
 const ENVELOPE_BYTES = '{"type":"message","attachments":[]}'.length;
 
-function buildAttachment(record: LogRecord, ctx: CardContext): TeamsAttachment {
+function buildAttachment(
+  record: LogRecord,
+  ctx: CardRenderContext,
+  render: CardRenderer,
+): TeamsAttachment {
   return {
     contentType: 'application/vnd.microsoft.card.adaptive',
     contentUrl: null,
-    content: buildCard(record, ctx),
+    content: render(record, ctx),
   };
 }
 
 /** Pack one or more records into the message format accepted by a Teams workflow. */
-export function buildMessage(records: LogRecord[], ctx: CardContext): TeamsMessage {
+export function buildMessage(
+  records: LogRecord[],
+  ctx: CardRenderContext,
+  render: CardRenderer = defaultCard,
+): TeamsMessage {
   return {
     type: 'message',
-    attachments: records.map((record) => buildAttachment(record, ctx)),
+    attachments: records.map((record) => buildAttachment(record, ctx, render)),
   };
 }
 
@@ -152,7 +216,8 @@ export function buildMessage(records: LogRecord[], ctx: CardContext): TeamsMessa
  */
 export function buildMessages(
   records: LogRecord[],
-  ctx: CardContext,
+  ctx: CardRenderContext,
+  render: CardRenderer = defaultCard,
   maxBytes = DEFAULT_MAX_MESSAGE_BYTES,
 ): { message: TeamsMessage; records: LogRecord[] }[] {
   const groups: { message: TeamsMessage; records: LogRecord[] }[] = [];
@@ -161,7 +226,7 @@ export function buildMessages(
   let size = ENVELOPE_BYTES;
 
   for (const record of records) {
-    const attachment = buildAttachment(record, ctx);
+    const attachment = buildAttachment(record, ctx, render);
     const cost = JSON.stringify(attachment).length + 1; // +1 for the joining comma
     if (attachments.length > 0 && size + cost > maxBytes) {
       groups.push({ message: { type: 'message', attachments }, records: groupRecords });
