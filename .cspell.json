@@ -9,6 +9,8 @@
     "vitest",
     "tsdown",
     "arethetypeswrong",
-    "publint"
+    "publint",
+    "composables",
+    "unhandledrejection"
   ]
 }
