@@ -3,9 +3,10 @@
 Runnable playgrounds for the teams-logger adapters. One folder per framework, each a private Vite app
 that consumes the workspace adapter directly:
 
-| Folder         | Package                     | Adapter             |
-| -------------- | --------------------------- | ------------------- |
-| `examples/vue` | `@teams-logger/example-vue` | `@teams-logger/vue` |
+| Folder           | Package                       | Adapter               |
+| ---------------- | ----------------------------- | --------------------- |
+| `examples/vue`   | `@teams-logger/example-vue`   | `@teams-logger/vue`   |
+| `examples/react` | `@teams-logger/example-react` | `@teams-logger/react` |
 
 > Adding a new adapter? Mirror this layout: `examples/<framework>/`, a private package named
 > `@teams-logger/example-<framework>`, depending on its adapter via `workspace:*`. Keep the same

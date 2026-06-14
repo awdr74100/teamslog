@@ -1,0 +1,132 @@
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  font-family: system-ui, sans-serif;
+  color: #111827;
+}
+h1 {
+  margin-bottom: 0.25rem;
+}
+.lede {
+  color: #4b5563;
+  margin-top: 0;
+}
+code {
+  background: #f3f4f6;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+.banner {
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+.card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-top: 1.25rem;
+}
+.card h2 {
+  margin-top: 0;
+  font-size: 1.05rem;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 0.75rem;
+}
+.row {
+  display: flex;
+  gap: 1rem;
+}
+.row label {
+  flex: 1;
+}
+input,
+select,
+textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+textarea {
+  font-family: ui-monospace, monospace;
+  resize: vertical;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+}
+button:hover {
+  background: #f9fafb;
+}
+button.primary {
+  background: #4f46e5;
+  border-color: #4f46e5;
+  color: #fff;
+}
+.hint {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+.bomb {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+.events {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.events li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  background: #f9fafb;
+}
+.events .time {
+  color: #9ca3af;
+  font-variant-numeric: tabular-nums;
+}
+.events .tag {
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: #e5e7eb;
+  color: #374151;
+}
+.events li.sent .tag {
+  background: #d1fae5;
+  color: #065f46;
+}
+.events li.error .tag {
+  background: #fee2e2;
+  color: #991b1b;
+}
