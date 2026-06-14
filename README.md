@@ -6,13 +6,13 @@ teams-logger is a set of error-reporting and lightweight logger tools built for 
 
 ## Packages
 
-| Package                               | Description                                                                                        | Status         |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------- |
-| [`@teams-logger/core`](packages/core) | Framework-agnostic core: webhook transport, Adaptive Card building, queue/retry, dedupe, redaction | ✅ In progress |
-| `@teams-logger/vue`                   | Vue plugin + `useLog()`                                                                            | Planned        |
-| `@teams-logger/react`                 | `<TeamsLogProvider>` + ErrorBoundary + `useTeamsLogger()`                                          | Planned        |
-| `@teams-logger/next`                  | Next.js (App / Pages Router) integration                                                           | Planned        |
-| `@teams-logger/nuxt`                  | Nuxt module                                                                                        | Planned        |
+| Package                                 | Description                                                                                        | Status         |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------- |
+| [`@teams-logger/core`](packages/core)   | Framework-agnostic core: webhook transport, Adaptive Card building, queue/retry, dedupe, redaction | ✅ In progress |
+| [`@teams-logger/vue`](packages/vue)     | Vue plugin + `useTeamsLogger()` composable                                                         | ✅ In progress |
+| [`@teams-logger/react`](packages/react) | `<TeamsLoggerProvider>` + `<TeamsLoggerErrorBoundary>` + `useTeamsLogger()`                        | ✅ In progress |
+| `@teams-logger/next`                    | Next.js (App / Pages Router) integration                                                           | Planned        |
+| `@teams-logger/nuxt`                    | Nuxt module                                                                                        | Planned        |
 
 ## Design principles
 
