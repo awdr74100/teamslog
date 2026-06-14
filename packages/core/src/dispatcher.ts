@@ -18,6 +18,8 @@ const DEFAULT_BATCH: Required<BatchOptions> = {
   maxSize: 10,
 };
 
+const DEFAULT_MAX_QUEUE_SIZE = 10_000;
+
 /**
  * Handles dedupe, batching, serialized delivery and flush. All sends are chained into a single
  * promise chain, ensuring only one request is in flight at a time to respect the Teams webhook rate
@@ -29,6 +31,9 @@ export class Dispatcher {
   private readonly dedupe: Required<DedupeOptions> | null;
   private readonly batch: Required<BatchOptions> | null;
   private readonly render: CardRenderer;
+  private readonly maxQueueSize: number;
+  /** Records currently buffered or in flight; bounded by maxQueueSize. */
+  private queued = 0;
   private flushTimer: ReturnType<typeof setTimeout> | null = null;
   private chain: Promise<void> = Promise.resolve();
 
@@ -39,12 +44,22 @@ export class Dispatcher {
     this.dedupe = options.dedupe === false ? null : { ...DEFAULT_DEDUPE, ...options.dedupe };
     this.batch = options.batch === false ? null : { ...DEFAULT_BATCH, ...options.batch };
     this.render = options.renderCard ?? defaultCard;
+    this.maxQueueSize = options.maxQueueSize ?? DEFAULT_MAX_QUEUE_SIZE;
   }
 
-  /** Enqueue a record for delivery; returns false when deduplicated. */
+  /** Enqueue a record for delivery; returns false when dropped (deduplicated or queue full). */
   enqueue(record: LogRecord): boolean {
-    if (this.dedupe && this.isDuplicate(record)) return false;
+    if (this.dedupe && this.isDuplicate(record)) {
+      this.options.onDrop?.(record, 'deduped');
+      return false;
+    }
 
+    if (this.queued >= this.maxQueueSize) {
+      this.options.onDrop?.(record, 'queue');
+      return false;
+    }
+
+    this.queued++;
     this.buffer.push(record);
 
     if (!this.batch || this.buffer.length >= this.batch.maxSize) {
@@ -64,6 +79,14 @@ export class Dispatcher {
   async flush(): Promise<void> {
     this.flushBuffer();
     await this.chain;
+  }
+
+  /**
+   * Fire-and-forget flush for runtime exit: drains the buffer with `keepalive` sends so they can
+   * survive a browser page unload. Does not await, since the document may be tearing down.
+   */
+  flushExit(): void {
+    this.flushBuffer(true);
   }
 
   private isDuplicate(record: LogRecord): boolean {
@@ -94,7 +117,7 @@ export class Dispatcher {
     }
   }
 
-  private flushBuffer(): void {
+  private flushBuffer(keepalive = false): void {
     if (this.flushTimer !== null) {
       clearTimeout(this.flushTimer);
       this.flushTimer = null;
@@ -102,15 +125,17 @@ export class Dispatcher {
     if (this.buffer.length === 0) return;
 
     const records = this.buffer.splice(0, this.buffer.length);
-    this.chain = this.chain.then(() => this.send(records));
+    this.chain = this.chain.then(() => this.send(records, keepalive));
   }
 
-  private async send(records: LogRecord[]): Promise<void> {
+  private async send(records: LogRecord[], keepalive: boolean): Promise<void> {
     try {
       const clientOptions: ClientOptions = { webhook: this.options.webhook };
       if (this.options.fetch) clientOptions.fetch = this.options.fetch;
       if (this.options.retry) clientOptions.retry = this.options.retry;
       if (this.options.timeoutMs !== undefined) clientOptions.timeoutMs = this.options.timeoutMs;
+      if (this.options.headers) clientOptions.headers = this.options.headers;
+      if (keepalive) clientOptions.keepalive = true;
 
       // A large batch is split into several messages to stay under the Teams payload limit.
       for (const group of buildMessages(records, this.cardCtx, this.render)) {
@@ -121,7 +146,9 @@ export class Dispatcher {
       }
       this.options.onSend?.(records);
     } catch (err) {
-      this.options.onError?.(err);
+      this.options.onError?.(err, records);
+    } finally {
+      this.queued -= records.length;
     }
   }
 }

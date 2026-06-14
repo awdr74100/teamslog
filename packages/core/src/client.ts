@@ -35,6 +35,10 @@ export interface ClientOptions {
    * retried.
    */
   timeoutMs?: number;
+  /** Extra HTTP headers merged into the request; can override the default `content-type`. */
+  headers?: Record<string, string>;
+  /** Set `keepalive` on the request so it can outlive a page unload (browser flush-on-exit). */
+  keepalive?: boolean;
 }
 
 function sleep(ms: number): Promise<void> {
@@ -73,6 +77,7 @@ export async function postToTeams(message: TeamsMessage, options: ClientOptions)
   const fetchImpl = resolveFetch(options.fetch);
   const retry = { ...DEFAULT_RETRY, ...options.retry };
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const headers = { 'content-type': 'application/json', ...options.headers };
   const body = JSON.stringify(message);
 
   let lastError: unknown;
@@ -87,12 +92,15 @@ export async function postToTeams(message: TeamsMessage, options: ClientOptions)
     timer.unref?.();
 
     try {
-      const res = await fetchImpl(options.webhook, {
+      const init = {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers,
         body,
         signal: controller.signal,
-      });
+      } as Parameters<FetchLike>[1];
+      if (options.keepalive) init.keepalive = true;
+
+      const res = await fetchImpl(options.webhook, init);
 
       if (res.ok) return;
 

@@ -25,6 +25,37 @@ describe('postToTeams', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
+  it('merges custom headers and allows overriding content-type', async () => {
+    let sentHeaders: Record<string, string> = {};
+    const fetchImpl = vi.fn<FetchLike>(async (_url, init) => {
+      sentHeaders = init.headers;
+      return response(200);
+    });
+    await postToTeams(MESSAGE, {
+      webhook: 'https://hook',
+      fetch: fetchImpl,
+      retry: FAST,
+      headers: { authorization: 'Bearer t', 'content-type': 'application/json; charset=utf-8' },
+    });
+    expect(sentHeaders['authorization']).toBe('Bearer t');
+    expect(sentHeaders['content-type']).toBe('application/json; charset=utf-8');
+  });
+
+  it('sets keepalive on the request when requested', async () => {
+    let sent: Parameters<FetchLike>[1] | undefined;
+    const fetchImpl = vi.fn<FetchLike>(async (_url, init) => {
+      sent = init;
+      return response(200);
+    });
+    await postToTeams(MESSAGE, {
+      webhook: 'https://hook',
+      fetch: fetchImpl,
+      retry: FAST,
+      keepalive: true,
+    });
+    expect(sent?.keepalive).toBe(true);
+  });
+
   it('retries on 5xx and resolves once it succeeds', async () => {
     let n = 0;
     const fetchImpl = vi.fn<FetchLike>(async () => (++n < 3 ? response(503) : response(200)));

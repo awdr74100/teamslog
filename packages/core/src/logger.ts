@@ -1,4 +1,5 @@
 import { Dispatcher } from './dispatcher.js';
+import { registerExitFlush } from './exit.js';
 import { meetsLevel } from './level.js';
 import { buildRedactKeys, redactValue } from './redact.js';
 import type { Logger, LoggerOptions, LogFields, LogLevel, LogRecord } from './types.js';
@@ -21,11 +22,12 @@ function toError(value: unknown): { error: Error; message: string } {
 
 /** Create a teams-logger logger. Framework adapters (vue/react/...) wrap on top of this. */
 export function createLogger(options: LoggerOptions): Logger {
-  if (!options.webhook) {
+  const enabled = options.enabled ?? true;
+  // A disabled logger never sends, so it does not need a webhook.
+  if (enabled && !options.webhook) {
     throw new Error('[teams-logger] Missing required webhook URL.');
   }
 
-  const enabled = options.enabled ?? true;
   const minLevel: LogLevel = options.level ?? 'info';
   const sampleRate = options.sampleRate ?? 1;
   const environment = resolveEnvironment(options.environment);
@@ -36,6 +38,10 @@ export function createLogger(options: LoggerOptions): Logger {
   if (environment !== undefined) cardCtx.environment = environment;
 
   const dispatcher = new Dispatcher(options, cardCtx);
+
+  if (enabled && options.flushOnExit !== false) {
+    registerExitFlush(dispatcher);
+  }
 
   function sanitize(fields: LogFields | undefined): LogFields | undefined {
     if (!fields) return undefined;
@@ -53,10 +59,6 @@ export function createLogger(options: LoggerOptions): Logger {
     ): void {
       if (!enabled) return;
       if (!meetsLevel(level, minLevel)) return;
-      // The error level is never sampled out, so errors are never dropped.
-      if (level !== 'error' && sampleRate < 1 && Math.random() > sampleRate) {
-        return;
-      }
 
       const record: LogRecord = {
         level,
@@ -67,6 +69,12 @@ export function createLogger(options: LoggerOptions): Logger {
       const safeFields = sanitize(fields);
       if (safeFields) record.fields = safeFields;
       if (error) record.error = error;
+
+      // The error level is never sampled out, so errors are never dropped.
+      if (level !== 'error' && sampleRate < 1 && Math.random() > sampleRate) {
+        options.onDrop?.(record, 'sampled');
+        return;
+      }
 
       dispatcher.enqueue(record);
     }

@@ -16,8 +16,8 @@ const templates: Record<string, CardRenderer> = {
 const hasWebhook = config.webhook.trim().length > 0;
 
 const log = createTeamsLogger({
-  // createTeamsLogger requires a non-empty webhook, so use a placeholder + enabled:false until set.
-  webhook: hasWebhook ? config.webhook : 'https://example.invalid/not-configured',
+  // A disabled logger needs no webhook, so leave it empty until the playground is configured.
+  webhook: config.webhook,
   enabled: hasWebhook,
   appName: config.appName,
   environment: config.environment,

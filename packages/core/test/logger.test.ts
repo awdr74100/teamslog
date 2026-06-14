@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { createLogger } from '../src/logger.js';
 import { redactValue, buildRedactKeys } from '../src/redact.js';
-import type { FetchLike, TeamsMessage } from '../src/types.js';
+import type { DropReason, FetchLike, LogRecord, TeamsMessage } from '../src/types.js';
 
 function mockFetch() {
   const calls: TeamsMessage[] = [];
@@ -17,6 +17,9 @@ function mockFetch() {
   });
   return { calls, fetchImpl };
 }
+
+/** A fetch that never resolves, keeping records in flight so the queue stays full. */
+const hangingFetch: FetchLike = () => new Promise(() => {});
 
 describe('createLogger', () => {
   it('sends an info message as an Adaptive Card', async () => {
@@ -133,7 +136,94 @@ describe('createLogger', () => {
     expect(delivered).toBe(10);
   });
 
-  it('throws when webhook is missing', () => {
+  it('reports sampled drops via onDrop, but never samples out errors', async () => {
+    const { calls, fetchImpl } = mockFetch();
+    const drops: DropReason[] = [];
+    const log = createLogger({
+      webhook: 'https://example.com/hook',
+      fetch: fetchImpl,
+      sampleRate: 0,
+      onDrop: (_record, reason) => drops.push(reason),
+    });
+
+    log.info('dropped');
+    log.error(new Error('kept'));
+    await log.flush();
+
+    expect(drops).toEqual(['sampled']);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('reports deduped drops via onDrop', async () => {
+    const { calls, fetchImpl } = mockFetch();
+    const drops: DropReason[] = [];
+    const log = createLogger({
+      webhook: 'https://example.com/hook',
+      fetch: fetchImpl,
+      dedupe: { windowMs: 10_000 },
+      onDrop: (_record, reason) => drops.push(reason),
+    });
+
+    log.error(new Error('same'));
+    log.error(new Error('same'));
+    await log.flush();
+
+    expect(calls).toHaveLength(1);
+    expect(drops).toEqual(['deduped']);
+  });
+
+  it('drops records and reports onDrop once the queue is full', () => {
+    const drops: DropReason[] = [];
+    const log = createLogger({
+      webhook: 'https://example.com/hook',
+      // A fetch that never resolves keeps records in flight so the queue stays full.
+      fetch: hangingFetch,
+      dedupe: false,
+      batch: false,
+      maxQueueSize: 2,
+      onDrop: (_record, reason) => drops.push(reason),
+    });
+
+    log.info('a');
+    log.info('b');
+    log.info('c');
+
+    expect(drops).toEqual(['queue']);
+  });
+
+  it('onError receives the records that failed to deliver', async () => {
+    // 400 is non-retryable, so delivery fails immediately.
+    const fetchImpl = vi.fn<FetchLike>(async () => ({
+      ok: false,
+      status: 400,
+      headers: { get: () => null },
+      text: async () => 'bad request',
+    }));
+    let failed: LogRecord[] | undefined;
+    const log = createLogger({
+      webhook: 'https://example.com/hook',
+      fetch: fetchImpl,
+      retry: { retries: 0, minDelayMs: 1, maxDelayMs: 1 },
+      dedupe: false,
+      onError: (_error, records) => {
+        failed = records;
+      },
+    });
+
+    log.info('will fail', { id: 1 });
+    await log.flush();
+
+    expect(failed).toHaveLength(1);
+    expect(failed?.[0]?.message).toBe('will fail');
+  });
+
+  it('does not require a webhook when disabled', async () => {
+    const log = createLogger({ webhook: '', enabled: false });
+    expect(() => log.info('noop')).not.toThrow();
+    await log.flush();
+  });
+
+  it('throws when webhook is missing and the logger is enabled', () => {
     expect(() => createLogger({ webhook: '' })).toThrow('webhook');
   });
 });

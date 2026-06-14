@@ -10,6 +10,7 @@ export type {
   LogLevel,
   LogFields,
   LogRecord,
+  DropReason,
   RetryOptions,
   BatchOptions,
   DedupeOptions,
