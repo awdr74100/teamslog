@@ -5,6 +5,8 @@ import { createApp } from 'vue';
 import App from './App.vue';
 import { loadConfig } from './config.js';
 
+import './style.css';
+
 const config = loadConfig();
 
 const templates: Record<string, CardRenderer> = {

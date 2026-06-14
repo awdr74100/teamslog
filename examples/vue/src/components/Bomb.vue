@@ -8,12 +8,5 @@ if (props.explode) {
 </script>
 
 <template>
-  <span class="bomb">💣 component mounted without exploding</span>
+  <span class="text-sm text-gray-500">💣 component mounted without exploding</span>
 </template>
-
-<style scoped>
-.bomb {
-  font-size: 0.85rem;
-  color: #6b7280;
-}
-</style>

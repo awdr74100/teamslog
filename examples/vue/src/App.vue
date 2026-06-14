@@ -17,6 +17,12 @@ interface Entry {
 }
 const events = ref<Entry[]>([]);
 
+const tagClass: Record<Entry['kind'], string> = {
+  sent: 'bg-emerald-100 text-emerald-800',
+  error: 'bg-red-100 text-red-800',
+  local: 'bg-gray-200 text-gray-700',
+};
+
 function push(kind: Entry['kind'], text: string): void {
   events.value.unshift({ kind, text, at: new Date().toLocaleTimeString() });
 }
@@ -90,216 +96,103 @@ function apply(): void {
 </script>
 
 <template>
-  <main class="page">
-    <h1>teams-logger · Vue playground</h1>
-    <p class="lede">
+  <main class="mx-auto max-w-3xl px-5 pb-16 pt-8 font-sans text-gray-900">
+    <h1 class="mb-1 text-2xl font-bold">teams-logger · Vue playground</h1>
+    <p class="mt-0 text-gray-600">
       A live demo of <code>@teams-logger/vue</code>: the plugin captures Vue and window errors
       automatically, and <code>useTeamsLogger()</code> sends custom logs to your Teams channel.
     </p>
 
-    <p v-if="!hasWebhook" class="banner">
+    <p v-if="!hasWebhook" class="rounded-lg border border-amber-300 bg-amber-100 px-4 py-3">
       ⚠️ No webhook set — logging is disabled. Paste your Teams workflow webhook below and press
       <strong>Apply &amp; reload</strong>.
     </p>
 
     <section class="card">
       <h2>Configuration</h2>
-      <label>
+      <label class="field">
         Webhook URL
-        <input v-model="config.webhook" type="url" placeholder="https://…logic.azure.com/workflows/…" />
+        <input
+          v-model="config.webhook"
+          class="control"
+          type="url"
+          placeholder="https://…logic.azure.com/workflows/…"
+        />
       </label>
-      <div class="row">
-        <label>
+      <div class="flex gap-4">
+        <label class="field flex-1">
           App name
-          <input v-model="config.appName" type="text" />
+          <input v-model="config.appName" class="control" type="text" />
         </label>
-        <label>
+        <label class="field flex-1">
           Environment
-          <input v-model="config.environment" type="text" />
+          <input v-model="config.environment" class="control" type="text" />
         </label>
       </div>
-      <div class="row">
-        <label>
+      <div class="flex gap-4">
+        <label class="field flex-1">
           Min level
-          <select v-model="config.level">
+          <select v-model="config.level" class="control">
             <option v-for="level in levels" :key="level" :value="level">{{ level }}</option>
           </select>
         </label>
-        <label>
+        <label class="field flex-1">
           Card template
-          <select v-model="config.template">
+          <select v-model="config.template" class="control">
             <option value="default">default</option>
             <option value="compact">compact</option>
             <option value="detailed">detailed</option>
           </select>
         </label>
       </div>
-      <button class="primary" @click="apply">Apply &amp; reload</button>
+      <button class="btn btn-primary" @click="apply">Apply &amp; reload</button>
     </section>
 
     <section class="card">
       <h2>Custom logs</h2>
-      <label>
+      <label class="field">
         Fields (JSON)
-        <textarea v-model="fieldsText" rows="4" spellcheck="false"></textarea>
+        <textarea v-model="fieldsText" class="control resize-y font-mono" rows="4" spellcheck="false" />
       </label>
-      <div class="buttons">
-        <button v-for="level in levels" :key="level" @click="send(level)">log.{{ level }}()</button>
-        <button @click="flush">flush()</button>
+      <div class="flex flex-wrap gap-2">
+        <button v-for="level in levels" :key="level" class="btn" @click="send(level)">
+          log.{{ level }}()
+        </button>
+        <button class="btn" @click="flush">flush()</button>
       </div>
     </section>
 
     <section class="card">
       <h2>Automatic error capture</h2>
-      <div class="buttons">
-        <button @click="detonate">Throw in a component</button>
-        <button @click="throwWindowError">Throw an uncaught window error</button>
-        <button @click="throwRejection">Reject a promise</button>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn" @click="detonate">Throw in a component</button>
+        <button class="btn" @click="throwWindowError">Throw an uncaught window error</button>
+        <button class="btn" @click="throwRejection">Reject a promise</button>
       </div>
-      <p class="hint"><Bomb v-if="showBomb" :explode="true" /></p>
+      <p class="mt-3 text-sm text-gray-600"><Bomb v-if="showBomb" :explode="true" /></p>
     </section>
 
     <section class="card">
       <h2>Activity</h2>
-      <p v-if="events.length === 0" class="hint">Nothing yet — try the buttons above.</p>
-      <ul class="events">
-        <li v-for="(entry, index) in events" :key="index" :class="entry.kind">
-          <span class="time">{{ entry.at }}</span>
-          <span class="tag">{{ entry.kind }}</span>
+      <p v-if="events.length === 0" class="text-sm text-gray-600">
+        Nothing yet — try the buttons above.
+      </p>
+      <ul v-else class="m-0 flex list-none flex-col gap-1.5 p-0">
+        <li
+          v-for="(entry, index) in events"
+          :key="index"
+          class="flex items-baseline gap-2.5 rounded-lg bg-gray-50 px-2.5 py-1.5 text-sm"
+        >
+          <span class="tabular-nums text-gray-400">{{ entry.at }}</span>
+          <span
+            class="rounded-full px-1.5 py-0.5 text-[0.7rem] font-bold uppercase"
+            :class="tagClass[entry.kind]"
+          >
+            {{ entry.kind }}
+          </span>
           <span>{{ entry.text }}</span>
         </li>
       </ul>
     </section>
   </main>
 </template>
-
-<style scoped>
-.page {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 2rem 1.25rem 4rem;
-  font-family: system-ui, sans-serif;
-  color: #111827;
-}
-h1 {
-  margin-bottom: 0.25rem;
-}
-.lede {
-  color: #4b5563;
-  margin-top: 0;
-}
-code {
-  background: #f3f4f6;
-  padding: 0.1em 0.35em;
-  border-radius: 4px;
-  font-size: 0.9em;
-}
-.banner {
-  background: #fef3c7;
-  border: 1px solid #fcd34d;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-}
-.card {
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 1.25rem;
-  margin-top: 1.25rem;
-}
-.card h2 {
-  margin-top: 0;
-  font-size: 1.05rem;
-}
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #374151;
-  margin-bottom: 0.75rem;
-}
-.row {
-  display: flex;
-  gap: 1rem;
-}
-.row label {
-  flex: 1;
-}
-input,
-select,
-textarea {
-  font: inherit;
-  font-weight: 400;
-  padding: 0.5rem 0.6rem;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-}
-textarea {
-  font-family: ui-monospace, monospace;
-  resize: vertical;
-}
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-button {
-  font: inherit;
-  cursor: pointer;
-  padding: 0.5rem 0.85rem;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  background: #fff;
-}
-button:hover {
-  background: #f9fafb;
-}
-button.primary {
-  background: #4f46e5;
-  border-color: #4f46e5;
-  color: #fff;
-}
-.hint {
-  color: #6b7280;
-  font-size: 0.85rem;
-}
-.events {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-.events li {
-  display: flex;
-  gap: 0.6rem;
-  align-items: baseline;
-  font-size: 0.85rem;
-  padding: 0.4rem 0.6rem;
-  border-radius: 8px;
-  background: #f9fafb;
-}
-.events .time {
-  color: #9ca3af;
-  font-variant-numeric: tabular-nums;
-}
-.events .tag {
-  text-transform: uppercase;
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 0.05rem 0.4rem;
-  border-radius: 999px;
-  background: #e5e7eb;
-  color: #374151;
-}
-.events li.sent .tag {
-  background: #d1fae5;
-  color: #065f46;
-}
-.events li.error .tag {
-  background: #fee2e2;
-  color: #991b1b;
-}
-</style>

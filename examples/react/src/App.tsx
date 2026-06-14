@@ -14,6 +14,12 @@ interface Entry {
   at: string;
 }
 
+const tagClass: Record<Entry['kind'], string> = {
+  sent: 'bg-emerald-100 text-emerald-800',
+  error: 'bg-red-100 text-red-800',
+  local: 'bg-gray-200 text-gray-700',
+};
+
 export function App() {
   const log = useTeamsLogger();
   const [config, setConfig] = useState<PlaygroundConfig>(() => loadConfig());
@@ -101,16 +107,16 @@ export function App() {
   }
 
   return (
-    <main className="page">
-      <h1>teams-logger · React playground</h1>
-      <p className="lede">
+    <main className="mx-auto max-w-3xl px-5 pb-16 pt-8 font-sans text-gray-900">
+      <h1 className="mb-1 text-2xl font-bold">teams-logger · React playground</h1>
+      <p className="mt-0 text-gray-600">
         A live demo of <code>@teams-logger/react</code>: the error boundary captures render and
         window errors automatically, and <code>useTeamsLogger()</code> sends custom logs to your
         Teams channel.
       </p>
 
       {!hasWebhook && (
-        <p className="banner">
+        <p className="rounded-lg border border-amber-300 bg-amber-100 px-4 py-3">
           ⚠️ No webhook set — logging is disabled. Paste your Teams workflow webhook below and press{' '}
           <strong>Apply &amp; reload</strong>.
         </p>
@@ -118,37 +124,41 @@ export function App() {
 
       <section className="card">
         <h2>Configuration</h2>
-        <label>
+        <label className="field">
           Webhook URL
           <input
+            className="control"
             type="url"
             placeholder="https://…logic.azure.com/workflows/…"
             value={config.webhook}
             onChange={(e) => updateConfig('webhook', e.target.value)}
           />
         </label>
-        <div className="row">
-          <label>
+        <div className="flex gap-4">
+          <label className="field flex-1">
             App name
             <input
+              className="control"
               type="text"
               value={config.appName}
               onChange={(e) => updateConfig('appName', e.target.value)}
             />
           </label>
-          <label>
+          <label className="field flex-1">
             Environment
             <input
+              className="control"
               type="text"
               value={config.environment}
               onChange={(e) => updateConfig('environment', e.target.value)}
             />
           </label>
         </div>
-        <div className="row">
-          <label>
+        <div className="flex gap-4">
+          <label className="field flex-1">
             Min level
             <select
+              className="control"
               value={config.level}
               onChange={(e) => updateConfig('level', e.target.value as LogLevel)}
             >
@@ -159,9 +169,10 @@ export function App() {
               ))}
             </select>
           </label>
-          <label>
+          <label className="field flex-1">
             Card template
             <select
+              className="control"
               value={config.template}
               onChange={(e) => updateConfig('template', e.target.value as Template)}
             >
@@ -173,44 +184,57 @@ export function App() {
             </select>
           </label>
         </div>
-        <button className="primary" onClick={apply}>
+        <button className="btn btn-primary" onClick={apply}>
           Apply &amp; reload
         </button>
       </section>
 
       <section className="card">
         <h2>Custom logs</h2>
-        <label>
+        <label className="field">
           Fields (JSON)
           <textarea
+            className="control resize-y font-mono"
             rows={4}
             spellCheck={false}
             value={fieldsText}
             onChange={(e) => setFieldsText(e.target.value)}
           />
         </label>
-        <div className="buttons">
+        <div className="flex flex-wrap gap-2">
           {levels.map((level) => (
-            <button key={level} onClick={() => send(level)}>
+            <button key={level} className="btn" onClick={() => send(level)}>
               log.{level}()
             </button>
           ))}
-          <button onClick={flush}>flush()</button>
+          <button className="btn" onClick={flush}>
+            flush()
+          </button>
         </div>
       </section>
 
       <section className="card">
         <h2>Automatic error capture</h2>
-        <div className="buttons">
-          <button onClick={detonate}>Throw in a component</button>
-          <button onClick={throwWindowError}>Throw an uncaught window error</button>
-          <button onClick={throwRejection}>Reject a promise</button>
+        <div className="flex flex-wrap gap-2">
+          <button className="btn" onClick={detonate}>
+            Throw in a component
+          </button>
+          <button className="btn" onClick={throwWindowError}>
+            Throw an uncaught window error
+          </button>
+          <button className="btn" onClick={throwRejection}>
+            Reject a promise
+          </button>
         </div>
         {bombId > 0 && (
-          <p className="hint">
+          <p className="mt-3 text-sm text-gray-600">
             <TeamsLoggerErrorBoundary
               key={bombId}
-              fallback={<span className="bomb">💥 component crashed — reported to Teams</span>}
+              fallback={
+                <span className="text-sm text-gray-500">
+                  💥 component crashed — reported to Teams
+                </span>
+              }
             >
               <Bomb explode />
             </TeamsLoggerErrorBoundary>
@@ -221,13 +245,20 @@ export function App() {
       <section className="card">
         <h2>Activity</h2>
         {events.length === 0 ? (
-          <p className="hint">Nothing yet — try the buttons above.</p>
+          <p className="text-sm text-gray-600">Nothing yet — try the buttons above.</p>
         ) : (
-          <ul className="events">
+          <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
             {events.map((entry, index) => (
-              <li key={index} className={entry.kind}>
-                <span className="time">{entry.at}</span>
-                <span className="tag">{entry.kind}</span>
+              <li
+                key={index}
+                className="flex items-baseline gap-2.5 rounded-lg bg-gray-50 px-2.5 py-1.5 text-sm"
+              >
+                <span className="tabular-nums text-gray-400">{entry.at}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[0.7rem] font-bold uppercase ${tagClass[entry.kind]}`}
+                >
+                  {entry.kind}
+                </span>
                 <span>{entry.text}</span>
               </li>
             ))}

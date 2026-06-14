@@ -5,5 +5,5 @@ export function Bomb({ explode }: { explode: boolean }) {
       'Component render threw on purpose (caught by the teams-logger error boundary)',
     );
   }
-  return <span className="bomb">💣 component mounted without exploding</span>;
+  return <span className="text-sm text-gray-500">💣 component mounted without exploding</span>;
 }
