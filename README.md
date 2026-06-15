@@ -12,7 +12,7 @@ teams-logger is a set of error-reporting and lightweight logger tools built for 
 | [`@teams-logger/vue`](packages/vue)     | Vue plugin + `useTeamsLogger()` composable                                                         | ✅ In progress |
 | [`@teams-logger/react`](packages/react) | `<TeamsLoggerProvider>` + `<TeamsLoggerErrorBoundary>` + `useTeamsLogger()`                        | ✅ In progress |
 | `@teams-logger/next`                    | Next.js (App / Pages Router) integration                                                           | Planned        |
-| `@teams-logger/nuxt`                    | Nuxt module                                                                                        | Planned        |
+| [`@teams-logger/nuxt`](packages/nuxt)   | Nuxt module: client, SSR and Nitro server error capture                                            | ✅ In progress |
 
 ## Design principles
 

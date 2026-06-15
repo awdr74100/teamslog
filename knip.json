@@ -1,5 +1,11 @@
 {
   "$schema": "./node_modules/knip/schema.json",
   "ignore": [".claude/**"],
-  "ignoreWorkspaces": ["examples/*"]
+  "ignoreWorkspaces": ["examples/*"],
+  "workspaces": {
+    "packages/nuxt": {
+      "entry": ["src/module.ts", "src/runtime/**/*.ts"],
+      "ignoreDependencies": ["@nuxt/schema"]
+    }
+  }
 }

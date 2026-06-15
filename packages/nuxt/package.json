@@ -1,0 +1,74 @@
+{
+  "name": "@teams-logger/nuxt",
+  "version": "0.0.0",
+  "description": "Nuxt module for teams-logger: capture client, SSR and Nitro server errors and send them to a Microsoft Teams workflow webhook as Adaptive Cards.",
+  "keywords": [
+    "adaptive-card",
+    "error-reporting",
+    "logger",
+    "microsoft-teams",
+    "nuxt",
+    "nuxt-module",
+    "teams",
+    "webhook"
+  ],
+  "homepage": "https://github.com/awdr74100/teams-logger",
+  "bugs": "https://github.com/awdr74100/teams-logger/issues",
+  "license": "MIT",
+  "author": "awdr74100 (https://github.com/awdr74100)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/awdr74100/teams-logger.git",
+    "directory": "packages/nuxt"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "main": "./dist/module.mjs",
+  "types": "./dist/types.d.mts",
+  "typesVersions": {
+    "*": {
+      ".": [
+        "./dist/types.d.mts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types.d.mts",
+      "import": "./dist/module.mjs"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "nuxt-module-build build",
+    "dev": "nuxt-module-build build --stub",
+    "prepublishOnly": "pnpm run build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nuxt/kit": "^3.14.0",
+    "@teams-logger/core": "workspace:^",
+    "defu": "^6.1.4"
+  },
+  "devDependencies": {
+    "@nuxt/module-builder": "^0.8.4",
+    "@nuxt/schema": "^3.14.0",
+    "@types/node": "catalog:",
+    "h3": "^1.15.0",
+    "nitropack": "^2.13.0",
+    "nuxt": "^3.14.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "nuxt": "^3.0.0 || ^4.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
